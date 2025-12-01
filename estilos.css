@@ -1,0 +1,238 @@
+/* --- 1. FUENTES ANTIGUAS --- */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+    --parchment: #f3e5ce;       /* Color papel viejo */
+    --ink-dark: #2c1e1a;        /* Tinta café muy oscuro */
+    --ink-light: #5d4037;       /* Tinta café claro */
+    --royal-red: #8d1c1c;       /* Rojo ornamental */
+    --gold-accent: #b8860b;     /* Dorado envejecido */
+    --wood-bg: #1a120b;         /* Fondo mesa oscura */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background-color: var(--wood-bg);
+    font-family: 'Crimson Text', serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Fondo de madera (textura sutil) */
+.desk-background {
+    position: absolute; width: 100%; height: 100%;
+    background-image: repeating-linear-gradient(45deg, #1a120b 0, #1a120b 2px, #241910 2px, #241910 4px);
+    z-index: -1;
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.9); /* Viñeta oscura */
+}
+
+/* --- 2. EL LIBRO FÍSICO --- */
+.book-container {
+    width: 95vw; height: 90vh;
+    background-color: var(--parchment);
+    display: flex;
+    box-shadow: 
+        0 20px 50px rgba(0,0,0,0.8), /* Sombra larga */
+        inset 0 0 60px rgba(62, 39, 35, 0.2); /* Sombra interna (papel viejo) */
+    border-radius: 5px;
+    position: relative;
+    border: 1px solid #d7ccc8;
+}
+
+/* Textura de papel granulado sobre todo el libro */
+.book-container::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+}
+
+/* --- 3. SIDEBAR (Página Izquierda - Índice) --- */
+.book-sidebar {
+    width: 320px;
+    padding: 30px;
+    border-right: 2px solid rgba(62, 39, 35, 0.1); /* Pliegue del libro */
+    background: linear-gradient(to right, rgba(0,0,0,0.05), transparent); /* Sombra del pliegue */
+    display: flex; flex-direction: column;
+    position: relative; z-index: 1;
+}
+
+.book-header { text-align: center; margin-bottom: 30px; color: var(--royal-red); }
+.book-header h2 { font-family: 'Cinzel', serif; font-weight: 900; font-size: 1.6rem; letter-spacing: 2px; border-bottom: 2px solid var(--royal-red); display: inline-block; padding-bottom: 5px; }
+.ornament { font-size: 1.5rem; vertical-align: middle; }
+
+.chapter-list { flex: 1; overflow-y: auto; padding-right: 10px; }
+
+.chapter-group h3 {
+    font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 700;
+    color: var(--ink-light); margin-top: 15px; margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+
+.chapter-link {
+    display: block; text-decoration: none; color: var(--ink-dark);
+    font-size: 1.1rem; padding: 6px 0; border-bottom: 1px dashed rgba(62, 39, 35, 0.2);
+    transition: 0.3s;
+}
+.roman { font-weight: bold; color: var(--royal-red); margin-right: 8px; font-family: 'Cinzel', serif; width: 25px; display: inline-block; }
+
+.chapter-link:hover { color: var(--royal-red); padding-left: 5px; border-bottom-style: solid; }
+
+.separator-line { height: 1px; background: rgba(62, 39, 35, 0.2); margin: 15px 40px; }
+
+/* Sello de Autores (Yair & Toñito) */
+.stamp-seal {
+    margin-top: auto; margin-bottom: 15px;
+    display: flex; justify-content: center;
+}
+.seal-inner {
+    width: 120px; height: 120px;
+    border: 3px double var(--ink-light);
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--ink-light); opacity: 0.7; transform: rotate(-5deg);
+}
+.seal-inner strong { font-family: 'Cinzel', serif; font-size: 0.9rem; text-align: center; line-height: 1.1; margin: 5px 0; border-top: 1px solid; border-bottom: 1px solid; padding: 2px 0; }
+.seal-inner span { font-size: 0.6rem; letter-spacing: 2px; }
+
+.bookmark-home {
+    text-align: center; text-decoration: none; font-style: italic;
+    color: var(--royal-red); font-weight: bold; font-size: 1rem;
+    border: 1px solid var(--royal-red); padding: 5px; border-radius: 3px;
+}
+.bookmark-home:hover { background: rgba(141, 28, 28, 0.05); }
+
+/* --- 4. CONTENIDO (Página Derecha) --- */
+.book-content {
+    flex: 1;
+    padding: 40px 50px;
+    display: flex; flex-direction: column;
+    background: linear-gradient(to left, rgba(0,0,0,0.02), transparent); /* Sombra derecha */
+    position: relative; z-index: 1;
+}
+
+.page-header { text-align: center; margin-bottom: 30px; }
+.drop-cap-title {
+    font-family: 'Cinzel', serif; font-size: 2.5rem; color: var(--ink-dark);
+    margin-bottom: 5px; letter-spacing: 1px;
+}
+.latin-quote { font-style: italic; color: var(--ink-light); font-size: 1rem; border-top: 1px solid var(--ink-light); display: inline-block; padding-top: 5px; width: 60%; }
+
+/* Marco de la Ilustración (Iframe) */
+.illustration-frame {
+    flex: 1;
+    border: 5px solid var(--ink-dark);
+    padding: 5px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    z-index: 5; /* Para que quede debajo de la foto */
+}
+
+iframe { width: 100%; height: 100%; border: 1px solid var(--ink-dark); background: #fff; }
+
+/* Decoraciones en las esquinas del marco */
+.corner-decor {
+    position: absolute; width: 25px; height: 25px;
+    border: 3px solid var(--gold-accent); z-index: 10;
+}
+.top-l { top: -8px; left: -8px; border-right: none; border-bottom: none; }
+.top-r { top: -8px; right: -8px; border-left: none; border-bottom: none; }
+.bottom-l { bottom: -8px; left: -8px; border-right: none; border-top: none; }
+.bottom-r { bottom: -8px; right: -8px; border-left: none; border-top: none; }
+
+.page-footer { text-align: center; margin-top: 15px; font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--ink-light); }
+
+/* Scrollbar Vintage */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--ink-light); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* --- EL CSS DEL PLEBE (LA FOTO INFILTRADA) --- */
+.the-beethoven-photo {
+    position: absolute;
+    top: 60px;   /* Ajusta para moverla verticalmente */
+    right: 30px; /* Ajusta para moverla horizontalmente */
+    width: 140px; /* Tamaño de la foto */
+    height: auto;
+    z-index: 20; /* Para que quede encima del marco del iframe */
+    
+    /* Estilo de foto física */
+    border: 4px solid #fff; /* Borde blanco tipo foto */
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.3); /* Sombra realista */
+    transform: rotate(12deg); /* Rotación "mamona" */
+    pointer-events: none; /* Para que no estorbe los clicks en la app */
+}
+
+/* --- 5. ESTILOS DEL PIANO (Addendum al Libro) --- */
+.piano-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+}
+
+.piano-body {
+    display: flex;
+    justify-content: center;
+    padding: 15px;
+    /* Marco dibujado con tinta */
+    border: 3px double var(--ink-dark); 
+    background-color: rgba(44, 30, 26, 0.03); /* Mancha sutil */
+    border-radius: 4px;
+}
+
+.piano-key {
+    position: relative;
+    cursor: pointer;
+    border-radius: 0 0 2px 2px;
+    transition: all 0.1s;
+}
+
+/* Teclas Blancas: Color marfil antiguo */
+.piano-key.white {
+    width: 42px; height: 160px;
+    background: #fffdf5; 
+    border: 1px solid var(--ink-dark);
+    margin: 0 2px;
+    z-index: 1;
+    box-shadow: inset 0 -10px 20px rgba(44, 30, 26, 0.1);
+}
+
+.piano-key.white:active, .piano-key.white.active {
+    background: #e3dcc5; /* Papel presionado */
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 5px rgba(44, 30, 26, 0.3);
+}
+
+/* Teclas Negras: Tinta sólida */
+.piano-key.black {
+    width: 28px; height: 100px;
+    background: var(--ink-dark);
+    margin-left: -16px; margin-right: -16px;
+    z-index: 2;
+    border-bottom: 2px solid #000;
+}
+
+.piano-key.black:active, .piano-key.black.active {
+    background: #000;
+    transform: translateY(2px);
+    border-bottom: none;
+}
+
+/* Texto de la nota (Parece caligrafía) */
+.note-display {
+    margin-top: 25px;
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    color: var(--royal-red); /* Rojo ornamental */
+    font-weight: 700;
+    min-height: 70px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.1s;
+}
