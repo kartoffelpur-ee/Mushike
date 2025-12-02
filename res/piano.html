@@ -3,35 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <title>Piano Instrumentalis</title>
-    <link rel="stylesheet" href="../estilos.css">
-    <style>
-        /* Forzamos fondo transparente para integrarse al libro */
-        body { background: transparent !important; overflow: hidden; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./estilos_piano.css">
 </head>
 <body>
 
+    <h1 class="main-title">Las notas de piano</h1>
+    <div class="latin-phrase">Praecipuum vitium clavilis est quod omnis nota bona inter duas malas interponitur.</div>
+
     <div class="piano-wrapper">
+        
+        <div class="piano-dashboard">
+            <div class="info-group">
+                <span class="info-label">Nota</span>
+                <span class="info-value main-note" id="dispNote">--</span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">Octava</span>
+                <span class="info-value" id="dispOctave">--</span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">Frecuencia</span>
+                <span class="info-value" id="dispFreq">-- Hz</span>
+            </div>
+        </div>
+
         <div class="piano-body" id="pianoContainer">
             </div>
-        <div id="noteOutput" class="note-display">Do</div>
+
     </div>
 
     <script>
-        // --- 1. CONFIGURACI¨®N DE AUDIO ---
+        /* ==========================================
+           LOGICA DEL PIANO (Igual que antes)
+           ========================================== */
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioContext();
 
         function playTone(freq) {
             if (ctx.state === 'suspended') ctx.resume();
-            
             const osc = ctx.createOscillator();
             const gainNode = ctx.createGain();
-            
             osc.connect(gainNode);
             gainNode.connect(ctx.destination);
-
-            // Sonido "Sine" suave para que suene cl¨¢sico/flauta
             osc.type = 'triangle'; 
             
             const now = ctx.currentTime;
@@ -44,50 +58,42 @@
             osc.stop(now + 1.5);
         }
 
-        // --- 2. GENERACI¨®N DEL PIANO ---
         const container = document.getElementById('pianoContainer');
-        const display = document.getElementById('noteOutput');
+        const dispNote = document.getElementById('dispNote');
+        const dispOctave = document.getElementById('dispOctave');
+        const dispFreq = document.getElementById('dispFreq');
 
-        // Notas (Do4 a Mi5)
         const notes = [
-            { name: 'Do', type: 'white', freq: 261.63 },
-            { name: 'Do#', type: 'black', freq: 277.18 },
-            { name: 'Re', type: 'white', freq: 293.66 },
-            { name: 'Re#', type: 'black', freq: 311.13 },
-            { name: 'Mi', type: 'white', freq: 329.63 },
-            { name: 'Fa', type: 'white', freq: 349.23 },
-            { name: 'Fa#', type: 'black', freq: 369.99 },
-            { name: 'Sol', type: 'white', freq: 392.00 },
-            { name: 'Sol#', type: 'black', freq: 415.30 },
-            { name: 'La', type: 'white', freq: 440.00 },
-            { name: 'La#', type: 'black', freq: 466.16 },
-            { name: 'Si', type: 'white', freq: 493.88 },
-            { name: 'Do', type: 'white', freq: 523.25 },
-            { name: 'Do#', type: 'black', freq: 554.37 },
-            { name: 'Re', type: 'white', freq: 587.33 },
-            { name: 'Re#', type: 'black', freq: 622.25 },
-            { name: 'Mi', type: 'white', freq: 659.25 }
+            { name: 'Do',  octave: 4, type: 'white', freq: 261.63 },
+            { name: 'Do#', octave: 4, type: 'black', freq: 277.18 },
+            { name: 'Re',  octave: 4, type: 'white', freq: 293.66 },
+            { name: 'Re#', octave: 4, type: 'black', freq: 311.13 },
+            { name: 'Mi',  octave: 4, type: 'white', freq: 329.63 },
+            { name: 'Fa',  octave: 4, type: 'white', freq: 349.23 },
+            { name: 'Fa#', octave: 4, type: 'black', freq: 369.99 },
+            { name: 'Sol', octave: 4, type: 'white', freq: 392.00 },
+            { name: 'Sol#', octave: 4, type: 'black', freq: 415.30 },
+            { name: 'La',  octave: 4, type: 'white', freq: 440.00 },
+            { name: 'La#', octave: 4, type: 'black', freq: 466.16 },
+            { name: 'Si',  octave: 4, type: 'white', freq: 493.88 },
+            { name: 'Do',  octave: 5, type: 'white', freq: 523.25 },
+            { name: 'Do#', octave: 5, type: 'black', freq: 554.37 },
+            { name: 'Re',  octave: 5, type: 'white', freq: 587.33 },
+            { name: 'Re#', octave: 5, type: 'black', freq: 622.25 },
+            { name: 'Mi',  octave: 5, type: 'white', freq: 659.25 }
         ];
 
         notes.forEach(note => {
             const key = document.createElement('div');
             key.className = `piano-key ${note.type}`;
-            
-            // Evento MouseDown (Clic)
             key.addEventListener('mousedown', () => {
                 playTone(note.freq);
-                
-                // Mostrar nombre de nota
-                display.innerText = note.name;
-                display.style.opacity = '1';
-                display.style.transform = 'scale(1.1)';
-                setTimeout(() => display.style.transform = 'scale(1)', 100);
-                
-                // Efecto visual tecla
+                dispNote.innerText = note.name;
+                dispOctave.innerText = note.octave;
+                dispFreq.innerText = note.freq + " Hz";
                 key.classList.add('active');
                 setTimeout(() => key.classList.remove('active'), 200);
             });
-
             container.appendChild(key);
         });
     </script>

@@ -1,0 +1,361 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+    :root {
+        --parchment: #f3e5ce;
+        --ink-dark: #2c1e1a;
+        --ink-light: #5d4037;
+        --royal-red: #8d1c1c;
+        --gold-accent: #b8860b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background-color: var(--parchment);
+        font-family: 'Crimson Text', serif;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .inner-page {
+        width: 100%;
+        height: 100%;
+        padding: 20px 26px 18px;
+        background: radial-gradient(circle at top left,
+            rgba(255,255,255,0.7),
+            rgba(243,229,206,0.95));
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .drop-cap-title {
+        font-family: 'Cinzel', serif;
+        font-size: 2rem;
+        color: var(--ink-dark);
+        letter-spacing: 1px;
+    }
+
+    .latin-quote {
+        font-style: italic;
+        color: var(--ink-light);
+        font-size: 0.95rem;
+        border-top: 1px solid var(--ink-light);
+        display: inline-block;
+        padding-top: 5px;
+        margin-top: 4px;
+    }
+
+    /* ----------- LAYOUT GENERAL ----------- */
+    .guitar-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 24px;
+        height: calc(100% - 70px);
+    }
+
+    /* Panel lateral */
+    .guitar-panel {
+        border: 1px solid rgba(62, 39, 35, 0.3);
+        padding: 14px 14px;
+        border-radius: 4px;
+        background: radial-gradient(circle at top left,
+            rgba(248, 244, 236, 0.9),
+            rgba(237, 224, 204, 0.9));
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.95rem;
+        color: var(--ink-dark);
+    }
+
+    .guitar-panel h2 {
+        font-family: 'Cinzel', serif;
+        font-size: 1.05rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--royal-red);
+        border-bottom: 1px solid rgba(92, 64, 55, 0.4);
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+    }
+
+    .guitar-panel-text {
+        line-height: 1.4;
+        color: var(--ink-light);
+    }
+
+    .guitar-info-box {
+        margin-top: 4px;
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: 1px dashed rgba(92, 64, 55, 0.6);
+        background-color: rgba(243, 229, 206, 0.85);
+    }
+
+    .guitar-info-box h3 {
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--ink-dark);
+        margin-bottom: 4px;
+    }
+
+    #noteName {
+        font-size: 1.3rem;
+        font-family: 'Cinzel', serif;
+        color: var(--royal-red);
+    }
+
+    .guitar-info-secondary {
+        font-size: 0.85rem;
+        color: var(--ink-light);
+    }
+
+    .guitar-legend {
+        margin-top: 8px;
+        font-size: 0.85rem;
+    }
+
+    .guitar-legend h3 {
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--ink-dark);
+        margin-bottom: 4px;
+    }
+
+    .guitar-legend ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .guitar-legend li {
+        margin-bottom: 3px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        font-size: 0.5rem;
+        border: 1px solid var(--ink-light);
+    }
+
+    .legend-pill.open { background-color: rgba(255,255,255,0.9); }
+    .legend-pill.pressed { background-color: rgba(141, 28, 28, 0.8); }
+
+    /* ----------- DIAPASÓN TIPO GUITARRA ----------- */
+    .guitar-frame {
+        border: 4px solid var(--ink-dark);
+        padding: 8px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+        position: relative;
+        background: radial-gradient(circle at top,
+            rgba(255,255,255,0.9),
+            rgba(243, 229, 206, 0.98));
+    }
+
+    .corner-decor {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 3px solid var(--gold-accent);
+        z-index: 10;
+    }
+    .top-l { top: -6px; left: -6px; border-right: none; border-bottom: none; }
+    .top-r { top: -6px; right: -6px; border-left: none; border-bottom: none; }
+    .bottom-l { bottom: -6px; left: -6px; border-right: none; border-top: none; }
+    .bottom-r { bottom: -6px; right: -6px; border-left: none; border-top: none; }
+
+    .guitar-fretboard {
+        position: relative;
+        flex: 1;
+        background: linear-gradient(to right, #d0a978, #be8d57);
+        box-shadow: inset 0 0 8px rgba(0,0,0,0.3);
+        border-radius: 4px;
+        padding: 20px 18px 14px 46px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.8rem;
+        overflow: hidden;
+    }
+
+    /* Barras de trastes (verticales) */
+    .guitar-fretboard::before {
+        content: "";
+        position: absolute;
+        left: 46px;
+        right: 18px;
+        top: 24px;
+        bottom: 16px;
+        background-image: repeating-linear-gradient(
+            to right,
+            rgba(255,255,255,0.75) 0,
+            rgba(255,255,255,0.75) 2px,
+            transparent 2px,
+            transparent calc(100%/12)
+        );
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    /* Numeración de trastes (solo I–XII, sin cuerda al aire) */
+    .guitar-fret-numbers {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        margin-left: 30px;
+        margin-bottom: 6px;
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.92);
+        text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .guitar-fret-numbers span { text-align: center; }
+
+    /* Filas de cuerdas:
+       [etiqueta cuerda] [12 trastes] [botón cuerda al aire] */
+    .guitar-string-row {
+        display: grid;
+        grid-template-columns: 30px repeat(12, 1fr) 40px;
+        align-items: center;
+        gap: 2px;
+        position: relative;
+    }
+
+    .string-label {
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        color: #f4e6d0;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    /* Línea de la cuerda (mástil) */
+    .string-line {
+        grid-column: 2 / span 12;
+        height: 2px;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        align-items: center;
+        background: linear-gradient(to right,
+            rgba(220,220,220,0.9),
+            rgba(230,230,230,0.3),
+            rgba(220,220,220,0.9));
+    }
+
+    /* Botón de cada traste */
+    .fret-note {
+        position: relative;
+        width: 100%;
+        height: 28px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .fret-note::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid rgba(92, 64, 55, 0.6);
+        background-color: rgba(255,255,255,0.7);
+        transition: 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .fret-note span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 0.7rem;
+        color: var(--ink-dark);
+        pointer-events: none;
+    }
+
+    .fret-note:hover::before {
+        background-color: rgba(141, 28, 28, 0.18);
+        border-color: var(--royal-red);
+    }
+
+    .fret-note.active::before {
+        background-color: rgba(141, 28, 28, 0.9);
+        border-color: var(--gold-accent);
+    }
+
+    .fret-note.active span { color: #fff; }
+
+    /* Marcadores en trastes 3,5,7,9,12 */
+    .fret-mark {
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(255,255,255,0.85);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Botón de cuerda al aire (al final de la fila) */
+    .open-string {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(92, 64, 55, 0.8);
+        background: radial-gradient(circle,
+            rgba(255,255,255,0.95),
+            rgba(230, 215, 195, 0.95));
+        font-family: 'Cinzel', serif;
+        font-size: 0.85rem;
+        color: var(--ink-dark);
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        transition: 0.2s;
+    }
+
+    .open-string:hover {
+        background: radial-gradient(circle,
+            rgba(255,255,255,1),
+            rgba(246, 223, 205, 1));
+        transform: translateY(-1px);
+    }
+
+    .open-string.active {
+        background: radial-gradient(circle,
+            rgba(141, 28, 28, 0.95),
+            rgba(90, 15, 15, 0.95));
+        color: #fff;
+        border-color: var(--gold-accent);
+    }
+
+    @media (max-width: 900px) {
+        .guitar-layout {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+        }
+        .guitar-panel { order: 2; }
+        .guitar-frame { order: 1; min-height: 260px; }
+    }

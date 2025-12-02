@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Auditio · Entrenamiento del oído</title>
+	<link rel="stylesheet" href="estilos_eartrainer.css">
+</head>
+<body>
+<div class="inner-page">
+    <header class="page-header">
+        <h1 class="drop-cap-title">Auditio · Entrenamiento</h1>
+        <p class="latin-quote">«Auribus exercitis, mens cantat ante instrumentum.»</p>
+    </header>
+
+    <section class="trainer-layout">
+        <!-- Panel lateral -->
+        <aside class="trainer-panel">
+            <h2>Modo de práctica</h2>
+            <p>
+                Escucha el sonido y trata de adivinar la <strong>nota</strong> o el
+                <strong>tipo de acorde</strong>. Puedes repetir el audio
+                tantas veces como quieras antes de responder.
+            </p>
+
+            <div>
+                <span class="mode-label">Selecciona modo:</span>
+                <div class="mode-buttons">
+                    <button id="btnModeNotes" class="btn btn-primary active">Notas</button>
+                    <button id="btnModeChords" class="btn btn-primary">Acordes</button>
+                </div>
+            </div>
+
+            <div class="stats" id="statsBox">
+                <strong>Estadísticas</strong><br>
+                Intentos: <span id="statAttempts">0</span><br>
+                Aciertos: <span id="statCorrect">0</span><br>
+                Precisión: <span id="statAccuracy">0%</span><br>
+                <button id="btnResetStats" class="btn btn-ghost" style="margin-top:6px;">
+                    Reiniciar estadísticas
+                </button>
+            </div>
+
+            <p style="font-size:0.85rem; margin-top:6px; color:var(--ink-light);">
+                Consejo: empieza en modo <em>Notas</em> hasta que reconozcas
+                bien la escala, luego pasa a <em>Acordes</em> mayores y menores.
+            </p>
+        </aside>
+
+        <!-- Panel principal -->
+        <main class="trainer-main">
+            <div class="corner-decor top-l"></div>
+            <div class="corner-decor top-r"></div>
+            <div class="corner-decor bottom-l"></div>
+            <div class="corner-decor bottom-r"></div>
+
+            <!-- MODO NOTAS -->
+            <section id="sectionNotes">
+                <div class="section-title">Exercitium · Notae</div>
+                <div class="section-subtitle">
+                    Pulsa “Nueva nota”, escucha y elige: ¿Do, Re, Mi...?
+                </div>
+
+                <div class="controls-row">
+                    <button id="btnNewNote" class="btn btn-primary">Nueva nota</button>
+                    <button id="btnPlayNote" class="btn btn-ghost">Reproducir</button>
+                </div>
+
+                <div class="note-buttons">
+                    <!-- Do Re Mi Fa Sol La Si -->
+                    <button class="btn btn-note" data-note-index="0">Do</button>
+                    <button class="btn btn-note" data-note-index="1">Re</button>
+                    <button class="btn btn-note" data-note-index="2">Mi</button>
+                    <button class="btn btn-note" data-note-index="3">Fa</button>
+                    <button class="btn btn-note" data-note-index="4">Sol</button>
+                    <button class="btn btn-note" data-note-index="5">La</button>
+                    <button class="btn btn-note" data-note-index="6">Si</button>
+                </div>
+
+                <div class="result-box" id="noteResultBox">
+                    Escucha la nota y responde cuando estés listo.
+                </div>
+            </section>
+
+            <!-- MODO ACORDES -->
+            <section id="sectionChords" style="display:none;">
+                <div class="section-title">Exercitium · Chordi</div>
+                <div class="section-subtitle">
+                    Se reproducirá un acorde tríada: decide si es mayor o menor.
+                </div>
+
+                <div class="controls-row">
+                    <button id="btnNewChord" class="btn btn-primary">Nuevo acorde</button>
+                    <button id="btnPlayChord" class="btn btn-ghost">Reproducir</button>
+                </div>
+
+                <div class="chord-buttons">
+                    <button class="btn btn-chord" data-chord-type="major">Mayor</button>
+                    <button class="btn btn-chord" data-chord-type="minor">Menor</button>
+                </div>
+
+                <div class="result-box" id="chordResultBox">
+                    Escucha el acorde y decide si es <strong>mayor</strong> o <strong>menor</strong>.
+                </div>
+            </section>
+        </main>
+    </section>
+</div>
+
+<script>
+/* ================== AUDIO ================== */
+let audioCtx = null;
+function ensureAudioContext() {
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+    }
+}
+
+function midiToFrequency(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+/** Reproduce una sola nota. */
+function playMidi(midi, duration = 0.8, peak = 0.35) {
+    ensureAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.value = midiToFrequency(midi);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+    gain.gain.linearRampToValueAtTime(0.0, now + duration);
+
+    osc.start(now);
+    osc.stop(now + duration);
+}
+
+/** Reproduce un acorde (varias notas a la vez). */
+function playChord(midis, duration = 1.1, peak = 0.28) {
+    ensureAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+
+    midis.forEach(midi => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.value = midiToFrequency(midi);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.02);
+        gain.gain.linearRampToValueAtTime(0.0, now + duration);
+
+        osc.start(now);
+        osc.stop(now + duration);
+    });
+}
+
+/* ================== LÓGICA NOTAS ================== */
+const NOTE_SET = [
+    { nameSolfege: "Do", letter: "C", midi: 60 },
+    { nameSolfege: "Re", letter: "D", midi: 62 },
+    { nameSolfege: "Mi", letter: "E", midi: 64 },
+    { nameSolfege: "Fa", letter: "F", midi: 65 },
+    { nameSolfege: "Sol", letter: "G", midi: 67 },
+    { nameSolfege: "La", letter: "A", midi: 69 },
+    { nameSolfege: "Si", letter: "B", midi: 71 }
+];
+
+let currentMode = "notes"; // "notes" o "chords"
+let currentNoteIndex = null;
+let currentChord = null;   // {rootIndex, type}
+
+/* Estadísticas generales */
+let totalAttempts = 0;
+let totalCorrect = 0;
+
+function refreshStats() {
+    const acc = totalAttempts === 0 ? 0 : Math.round((totalCorrect / totalAttempts) * 100);
+    document.getElementById("statAttempts").textContent = totalAttempts;
+    document.getElementById("statCorrect").textContent = totalCorrect;
+    document.getElementById("statAccuracy").textContent = acc + "%";
+}
+
+function updateStats(correct) {
+    totalAttempts++;
+    if (correct) totalCorrect++;
+    refreshStats();
+}
+
+function resetStats() {
+    totalAttempts = 0;
+    totalCorrect = 0;
+    refreshStats();
+}
+
+/* ================== MODO NOTAS ================== */
+function newRandomNote() {
+    const idx = Math.floor(Math.random() * NOTE_SET.length);
+    currentNoteIndex = idx;
+    const note = NOTE_SET[idx];
+    playMidi(note.midi);
+    const box = document.getElementById("noteResultBox");
+    box.className = "result-box";
+    box.textContent = "Escucha la nota y elige una respuesta.";
+}
+
+function handleNoteGuess(guessIndex) {
+    if (currentNoteIndex === null) {
+        document.getElementById("noteResultBox").textContent = "Primero genera una nota nueva.";
+        return;
+    }
+
+    const correct = (guessIndex === currentNoteIndex);
+    const note = NOTE_SET[currentNoteIndex];
+
+    const box = document.getElementById("noteResultBox");
+    box.className = "result-box " + (correct ? "result-correct" : "result-wrong");
+
+    if (correct) {
+        box.textContent = `Correcto: era ${note.nameSolfege} (${note.letter}).`;
+    } else {
+        const guess = NOTE_SET[guessIndex];
+        box.textContent = `Incorrecto: elegiste ${guess.nameSolfege}, era ${note.nameSolfege} (${note.letter}).`;
+    }
+
+    updateStats(correct);
+}
+
+/* ================== MODO ACORDES ================== */
+const CHORD_TYPES = [
+    { id: "major", name: "Mayor", intervals: [0, 4, 7] },
+    { id: "minor", name: "Menor", intervals: [0, 3, 7] }
+];
+
+function newRandomChord() {
+    const rootIndex = Math.floor(Math.random() * NOTE_SET.length); // raíz sobre Do–Si
+    const type = CHORD_TYPES[Math.floor(Math.random() * CHORD_TYPES.length)];
+    currentChord = { rootIndex, type };
+
+    const rootMidi = NOTE_SET[rootIndex].midi - 12; // bajar una octava
+    const midis = type.intervals.map(i => rootMidi + i);
+    playChord(midis);
+
+    const box = document.getElementById("chordResultBox");
+    box.className = "result-box";
+    box.textContent = "Escucha el acorde y decide si es mayor o menor.";
+}
+
+function handleChordGuess(typeId) {
+    if (!currentChord) {
+        document.getElementById("chordResultBox").textContent = "Primero genera un acorde nuevo.";
+        return;
+    }
+
+    const isCorrect = (currentChord.type.id === typeId);
+    const box = document.getElementById("chordResultBox");
+    box.className = "result-box " + (isCorrect ? "result-correct" : "result-wrong");
+
+    const rootNote = NOTE_SET[currentChord.rootIndex];
+
+    if (isCorrect) {
+        box.textContent = `Correcto: acorde ${currentChord.type.name} con raíz ${rootNote.nameSolfege}.`;
+    } else {
+        box.textContent = `Incorrecto: era un acorde ${currentChord.type.name} con raíz ${rootNote.nameSolfege}.`;
+    }
+
+    updateStats(isCorrect);
+}
+
+/* ================== CAMBIO DE MODO ================== */
+function setMode(mode) {
+    currentMode = mode;
+
+    const btnNotes = document.getElementById("btnModeNotes");
+    const btnChords = document.getElementById("btnModeChords");
+    const secNotes = document.getElementById("sectionNotes");
+    const secChords = document.getElementById("sectionChords");
+
+    if (mode === "notes") {
+        btnNotes.classList.add("active");
+        btnChords.classList.remove("active");
+        secNotes.style.display = "";
+        secChords.style.display = "none";
+    } else {
+        btnChords.classList.add("active");
+        btnNotes.classList.remove("active");
+        secNotes.style.display = "none";
+        secChords.style.display = "";
+    }
+}
+
+/* ================== INICIALIZACIÓN ================== */
+document.addEventListener("DOMContentLoaded", () => {
+    refreshStats();
+
+    // Modo notas
+    document.getElementById("btnNewNote").addEventListener("click", newRandomNote);
+    document.getElementById("btnPlayNote").addEventListener("click", () => {
+        if (currentNoteIndex === null) return;
+        playMidi(NOTE_SET[currentNoteIndex].midi);
+    });
+
+    document.querySelectorAll(".btn-note").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.noteIndex, 10);
+            handleNoteGuess(idx);
+        });
+    });
+
+    // Modo acordes
+    document.getElementById("btnNewChord").addEventListener("click", newRandomChord);
+    document.getElementById("btnPlayChord").addEventListener("click", () => {
+        if (!currentChord) return;
+        const rootMidi = NOTE_SET[currentChord.rootIndex].midi - 12;
+        const midis = currentChord.type.intervals.map(i => rootMidi + i);
+        playChord(midis);
+    });
+
+    document.querySelectorAll(".btn-chord").forEach(btn => {
+        btn.addEventListener("click", () => {
+            handleChordGuess(btn.dataset.chordType);
+        });
+    });
+
+    // Botones de modo
+    document.getElementById("btnModeNotes").addEventListener("click", () => setMode("notes"));
+    document.getElementById("btnModeChords").addEventListener("click", () => setMode("chords"));
+
+    // Botón de reinicio de estadísticas
+    document.getElementById("btnResetStats").addEventListener("click", resetStats);
+});
+</script>
+</body>
+</html>

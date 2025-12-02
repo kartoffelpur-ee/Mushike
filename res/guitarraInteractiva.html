@@ -1,0 +1,259 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Guitarra Interactiva</title>
+	<link rel="stylesheet" href="estilos_guitarra.css">
+</head>
+<body>
+<div class="inner-page">
+    <header class="page-header">
+        <h1 class="drop-cap-title">Diapasón de Guitarra</h1>
+        <p class="latin-quote">«Chordarum scientia lumen est musicae.»</p>
+    </header>
+
+    <section class="guitar-layout">
+        <!-- Panel de texto -->
+        <div class="guitar-panel">
+            <h2>Panel de estudio</h2>
+            <p class="guitar-panel-text">
+                Haz clic sobre los trastes del diapasón para <em>escuchar</em> la nota
+                y ver su nombre, octava y cuerda. Afinación estándar:
+                <strong>E–A–D–G–B–E</strong>.
+            </p>
+
+            <div class="guitar-info-box">
+                <h3>Nota seleccionada</h3>
+                <p id="noteName">—</p>
+                <p id="noteDetail" class="guitar-info-secondary">
+                    Elige cualquier traste del diapasón.
+                </p>
+            </div>
+
+            <div class="guitar-legend">
+                <h3>Leyenda</h3>
+                <ul>
+                    <li><span class="legend-pill open">●</span> Cuerda al aire</li>
+                    <li><span class="legend-pill pressed">●</span> Traste pulsado</li>
+                    <li>Los números romanos marcan el <em>traste</em>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Diapasón -->
+        <div class="guitar-frame">
+            <div class="corner-decor top-l"></div>
+            <div class="corner-decor top-r"></div>
+            <div class="corner-decor bottom-l"></div>
+            <div class="corner-decor bottom-r"></div>
+
+            <div class="guitar-fretboard" id="guitarFretboard"></div>
+        </div>
+    </section>
+</div>
+
+<script>
+/* ================== LÓGICA DE LA GUITARRA ================== */
+const STRINGS = [
+    { name: "6ª E", midi: 40 },
+    { name: "5ª A", midi: 45 },
+    { name: "4ª D", midi: 50 },
+    { name: "3ª G", midi: 55 },
+    { name: "2ª B", midi: 59 },
+    { name: "1ª E", midi: 64 }
+];
+const MAX_FRET = 12;  // solo trastes 1–12 dentro del mástil
+const NOTE_NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+
+/* Compensación de volumen por cuerda (0 = 6ª, 5 = 1ª) */
+const STRING_GAIN = [
+    1.45,  // 6ª E (más fuerte)
+    1.25,  // 5ª A
+    1.10,  // 4ª D
+    1.00,  // 3ª G
+    0.90,  // 2ª B
+    0.80   // 1ª E (un poco más baja)
+];
+
+let audioCtx = null;
+function ensureAudioContext() {
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+    }
+}
+function midiToFrequency(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+/* ===========================================================
+   NUEVO MOTOR DE AUDIO: Simulando Guitarra Acústica
+   Cambios: Sawtooth Wave + Filtro LowPass Dinámico
+   =========================================================== */
+function playNoteFromElement(el) {
+    ensureAudioContext();
+    if (!audioCtx) return;
+
+    const midi = parseInt(el.dataset.midi, 10);
+    const stringIndex = parseInt(el.dataset.stringIndex, 10) || 0;
+    const frequency = midiToFrequency(midi);
+
+    // Volumen base ajustado (Sawtooth suena más fuerte que Sine, bajamos un poco la base)
+    const basePeak = 0.25;             
+    const factor = STRING_GAIN[stringIndex] || 1;
+    const peak = basePeak * factor;    
+
+    const now = audioCtx.currentTime;
+
+    // 1. OSCILADOR (La Cuerda) - Usamos 'sawtooth' para el timbre metálico
+    const osc = audioCtx.createOscillator();
+    osc.type = "sawtooth"; 
+    osc.frequency.value = frequency;
+
+    // 2. FILTRO (El Cuerpo) - Simula la madera apagando el brillo inicial
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    
+    // El filtro empieza abierto (4x frecuencia) para el "golpe" y se cierra rápido
+    filter.frequency.setValueAtTime(frequency * 4, now); 
+    filter.frequency.exponentialRampToValueAtTime(frequency, now + 0.25);
+
+    // 3. GANANCIA (El Volumen) - Envolvente de cuerda pulsada
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.01); // Ataque rápido
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0); // Decay largo (vibración)
+
+    // CONEXIONES: Oscilador -> Filtro -> Ganancia -> Salida
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    // DISPARAR
+    osc.start(now);
+    // Detenemos un poco después para asegurar que el decay terminó
+    osc.stop(now + 2.5);
+}
+
+/* ================== CONSTRUCCIÓN DEL MÁSTIL (UI) ================== */
+/* (Esta parte se mantiene igual que tu código original) */
+
+function createFretNumbers(container) {
+    const row = document.createElement("div");
+    row.className = "guitar-fret-numbers";
+    const roman = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+    for (let f=1; f<=MAX_FRET; f++) {
+        const s = document.createElement("span");
+        s.textContent = roman[f-1] || f;
+        row.appendChild(s);
+    }
+    container.appendChild(row);
+}
+
+function createStringRow(sData, idx, container) {
+    const row = document.createElement("div");
+    row.className = "guitar-string-row";
+
+    const label = document.createElement("div");
+    label.className = "string-label";
+    label.textContent = sData.name;
+    row.appendChild(label);
+
+    const line = document.createElement("div");
+    line.className = "string-line";
+    row.appendChild(line);
+
+    for (let fret=1; fret<=MAX_FRET; fret++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fret-note";
+
+        const midi = sData.midi + fret;
+        const noteName = NOTE_NAMES[midi % 12];
+        const octave = Math.floor(midi / 12) - 1;
+
+        const span = document.createElement("span");
+        span.textContent = noteName;
+        btn.appendChild(span);
+
+        btn.dataset.string = sData.name;
+        btn.dataset.fret = fret;
+        btn.dataset.midi = midi;
+        btn.dataset.note = noteName;
+        btn.dataset.octave = octave;
+        btn.dataset.stringIndex = idx; 
+
+        btn.addEventListener("click", () => handleNoteClick(btn));
+        line.appendChild(btn);
+    }
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "open-string";
+    openBtn.textContent = "Ø";
+
+    openBtn.dataset.string = sData.name;
+    openBtn.dataset.fret = 0;
+    openBtn.dataset.midi = sData.midi;
+    openBtn.dataset.note = NOTE_NAMES[sData.midi % 12];
+    openBtn.dataset.octave = Math.floor(sData.midi / 12) - 1;
+    openBtn.dataset.stringIndex = idx;
+
+    openBtn.addEventListener("click", () => handleNoteClick(openBtn));
+
+    row.appendChild(openBtn);
+    container.appendChild(row);
+}
+
+function decorateFretMarks(container) {
+    const marked = [3,5,7,9,12];
+    const rows = container.querySelectorAll(".guitar-string-row");
+    rows.forEach((row, idx) => {
+        const line = row.querySelector(".string-line");
+        const notes = line.querySelectorAll(".fret-note");
+        marked.forEach(f => {
+            const btn = notes[f-1]; 
+            if (!btn) return;
+            if (idx === 2 || idx === 3) { 
+                const m = document.createElement("div");
+                m.className = "fret-mark";
+                btn.appendChild(m);
+            }
+        });
+    });
+}
+
+function buildFretboard() {
+    const container = document.getElementById("guitarFretboard");
+    if (!container) return;
+    createFretNumbers(container);
+    STRINGS.forEach((s,i) => createStringRow(s,i,container));
+    decorateFretMarks(container);
+}
+
+function handleNoteClick(btn) {
+    document.querySelectorAll(".fret-note.active, .open-string.active").forEach(b => {
+        b.classList.remove("active");
+    });
+    btn.classList.add("active");
+
+    const nameEl = document.getElementById("noteName");
+    const detailEl = document.getElementById("noteDetail");
+
+    const note = btn.dataset.note;
+    const oct  = btn.dataset.octave;
+    const str  = btn.dataset.string;
+    const fret = parseInt(btn.dataset.fret,10);
+
+    // Verificación de seguridad por si no existen los elementos de texto en el HTML
+    if(nameEl) nameEl.textContent = `${note}${oct}`;
+    if(detailEl) detailEl.textContent = `Cuerda ${str}, traste ${fret === 0 ? "al aire" : fret}.`;
+
+    playNoteFromElement(btn);
+}
+
+document.addEventListener("DOMContentLoaded", buildFretboard);
+</script>
+
+</body>
+</html>

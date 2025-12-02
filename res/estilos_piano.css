@@ -1,0 +1,212 @@
+/* =========================================
+   ESTILOS PIANO: VINTAGE WOOD & PAPER
+   Basado en el diseño de earTrainer.html
+   ========================================= */
+
+/* Importamos la fuente exacta del ejemplo: Cinzel Decorative */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap');
+/* Una fuente secundaria para datos más legibles si hace falta */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap');
+
+:root {
+    /* --- COLORES VINTAGE --- */
+    --gold-border: #c5a059;    /* El dorado del borde de madera */
+    --text-gold: #e6c888;      /* Texto dorado claro */
+    --text-cream: #f0e6d2;     /* Texto color crema */
+    --paper-bg: #fdfbf7;       /* Fondo tipo papel antiguo */
+    
+    /* Fallbacks por si no están las imágenes de textura */
+    --fallback-wood: linear-gradient(to bottom, #3e2723, #2c1b15);
+    --fallback-paper: #eaddcf;
+
+    /* Dimensiones Teclas */
+    --key-white-width: 45px;
+    --key-white-height: 180px;
+    --key-black-width: 30px;
+    --key-black-height: 110px;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+/* El body toma el fondo de papel, igual que el ejemplo */
+body {
+    margin: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    
+    font-family: 'Cinzel Decorative', cursive;
+    
+    /* Intenta cargar la imagen de papel, si no, usa un color base */
+    background: url('bg_paper.png') no-repeat center center fixed, var(--fallback-paper);
+    background-size: cover;
+    
+    /* Si está en iframe, puede que necesites esto transparente */
+    /* background: transparent !important; */ 
+    
+    gap: 20px; /* Espacio moderado entre título y caja */
+}
+
+/* =========================================
+   1. ENCABEZADO VINTAGE
+   ========================================= */
+.main-header {
+    text-align: center;
+    z-index: 10;
+    /* Sombra oscura para resaltar sobre el papel */
+    text-shadow: 2px 2px 4px #000;
+}
+
+.app-title {
+    font-size: 3rem;
+    color: var(--text-gold);
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-bottom: 2px solid var(--gold-border);
+    display: inline-block;
+}
+
+.latin-phrase {
+    font-family: 'Cormorant Garamond', serif; /* Un poco más legible para la frase */
+    font-size: 1.2rem;
+		font-style: italic;
+    font-weight: 600;
+}
+
+/* =========================================
+   2. CONTENEDOR DE MADERA (El Wrapper)
+   Este es el estilo clave del ejemplo de tu amigo
+   ========================================= */
+.piano-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    border-radius: 15px;
+    
+    /* TEXTURA DE MADERA Y BORDE DORADO GRUESO */
+    /* Intenta cargar la madera, si no, usa degradado oscuro */
+    background: url('wood_texture.jpg'), var(--fallback-wood);
+    background-size: cover;
+    
+    border: 4px solid var(--gold-border);
+    
+    /* Sombras internas para dar profundidad a la caja de madera */
+    box-shadow: 
+        inset 0 0 30px #000, /* Sombra interna fuerte */
+        0 10px 20px rgba(0,0,0,0.5); /* Sombra externa */
+}
+
+/* =========================================
+   3. DASHBOARD (Placa de Papel insertada)
+   ========================================= */
+.piano-dashboard {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 25px;
+    padding: 15px;
+    
+    /* Fondo de papel claro insertado en la madera */
+    background-color: var(--paper-bg);
+    border: 2px solid var(--gold-border);
+    border-radius: 8px;
+    /* Sombra interna para parecer hundido en la madera */
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    color: #2c1b15; /* Texto oscuro color tinta */
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.info-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #5d4037; /* Marrón oscuro */
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.info-value.main-note {
+    font-size: 2rem;
+    color: #3e2723; /* Nota principal más oscura y grande */
+}
+
+/* =========================================
+   4. TECLADO (Estilo Antiguo)
+   ========================================= */
+.piano-body {
+    display: flex;
+    position: relative;
+    /* Un fondo oscuro para el hueco de las teclas */
+    background: #1a0f0a;
+    padding: 10px 15px 0 15px;
+    border-radius: 4px;
+    /* Sombra interna fuerte para que parezca profundo */
+    box-shadow: inset 0 5px 15px #000;
+    border-bottom: 5px solid #000;
+}
+
+.piano-key {
+    cursor: pointer;
+    position: relative;
+    border-radius: 0 0 4px 4px;
+    transition: all 0.1s ease;
+}
+
+/* --- BLANCAS (Marfil envejecido) --- */
+.piano-key.white {
+    width: var(--key-white-width);
+    height: var(--key-white-height);
+    /* Degradado de blanco hueso a crema oscuro */
+    background: linear-gradient(to bottom, #fffef8 0%, #e8e0d0 100%);
+    border: 1px solid #aaa;
+    border-right: 1px solid #888;
+    z-index: 1;
+    box-shadow: inset 0 -5px 10px rgba(50, 30, 10, 0.1);
+}
+
+.piano-key.white:active, .piano-key.white.active {
+    background: #d8d0c0;
+    transform: translateY(3px);
+    border-bottom: 3px solid #bcaaa4; /* Color madera claro al presionar */
+}
+
+/* --- NEGRAS (Ébano antiguo) --- */
+.piano-key.black {
+    width: var(--key-black-width);
+    height: var(--key-black-height);
+    /* Degradado negro a marrón muy oscuro, con brillo arriba */
+    background: linear-gradient(to bottom, #554, #1a1a1a, #000);
+    z-index: 2;
+    margin-left: calc(var(--key-black-width) / -2);
+    margin-right: calc(var(--key-black-width) / -2);
+    border: 1px solid #000;
+    border-bottom: 3px solid #000;
+    /* Sombra lateral para volumen */
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+}
+
+.piano-key.black:active, .piano-key.black.active {
+    background: #000;
+    transform: translateY(3px);
+    border-bottom: 1px solid #000;
+    box-shadow: inset 0 0 5px rgba(255,255,255,0.1);
+}

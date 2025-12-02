@@ -1,0 +1,256 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+    :root {
+        --parchment: #f3e5ce;
+        --ink-dark: #2c1e1a;
+        --ink-light: #5d4037;
+        --royal-red: #8d1c1c;
+        --gold-accent: #b8860b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background-color: var(--parchment);
+        font-family: 'Crimson Text', serif;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .inner-page {
+        width: 100%;
+        height: 100%;
+        padding: 20px 26px 18px;
+        background: radial-gradient(circle at top left,
+            rgba(255,255,255,0.7),
+            rgba(243,229,206,0.95));
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .drop-cap-title {
+        font-family: 'Cinzel', serif;
+        font-size: 2rem;
+        color: var(--ink-dark);
+        letter-spacing: 1px;
+    }
+
+    .latin-quote {
+        font-style: italic;
+        color: var(--ink-light);
+        font-size: 0.95rem;
+        border-top: 1px solid var(--ink-light);
+        display: inline-block;
+        padding-top: 5px;
+        margin-top: 4px;
+    }
+
+    /* Layout general */
+    .trainer-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 24px;
+        height: calc(100% - 70px);
+    }
+
+    /* Panel lateral */
+    .trainer-panel {
+        border: 1px solid rgba(62, 39, 35, 0.3);
+        padding: 14px 14px;
+        border-radius: 4px;
+        background: radial-gradient(circle at top left,
+            rgba(248, 244, 236, 0.9),
+            rgba(237, 224, 204, 0.9));
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 0.95rem;
+        color: var(--ink-dark);
+    }
+
+    .trainer-panel h2 {
+        font-family: 'Cinzel', serif;
+        font-size: 1.05rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--royal-red);
+        border-bottom: 1px solid rgba(92, 64, 55, 0.4);
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+    }
+
+    .trainer-panel p {
+        line-height: 1.4;
+        color: var(--ink-light);
+    }
+
+    .stats {
+        margin-top: 6px;
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: 1px dashed rgba(92, 64, 55, 0.6);
+        background-color: rgba(243, 229, 206, 0.9);
+        font-size: 0.9rem;
+    }
+
+    .stats strong {
+        font-family: 'Cinzel', serif;
+    }
+
+    .mode-buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+        flex-wrap: wrap;
+    }
+
+    /* Botones generales */
+    .btn {
+        border: 1px solid rgba(92, 64, 55, 0.9);
+        background: radial-gradient(circle,
+            rgba(255,255,255,0.95),
+            rgba(238, 224, 205, 0.98));
+        color: var(--ink-dark);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        background: radial-gradient(circle,
+            rgba(255,255,255,1),
+            rgba(246, 231, 212, 1));
+    }
+
+    .btn-primary {
+        border-color: var(--royal-red);
+        color: var(--royal-red);
+    }
+
+    .btn-primary.active {
+        background: radial-gradient(circle,
+            rgba(141, 28, 28, 0.95),
+            rgba(90, 15, 15, 0.95));
+        color: #fff;
+        border-color: var(--gold-accent);
+    }
+
+    .btn-ghost {
+        background: transparent;
+        box-shadow: none;
+    }
+
+    /* Panel principal */
+    .trainer-main {
+        border: 4px solid var(--ink-dark);
+        padding: 10px 12px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+        position: relative;
+        background: radial-gradient(circle at top,
+            rgba(255,255,255,0.9),
+            rgba(243, 229, 206, 0.98));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .corner-decor {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 3px solid var(--gold-accent);
+        z-index: 10;
+    }
+    .top-l { top: -6px; left: -6px; border-right: none; border-bottom: none; }
+    .top-r { top: -6px; right: -6px; border-left: none; border-bottom: none; }
+    .bottom-l { bottom: -6px; left: -6px; border-right: none; border-top: none; }
+    .bottom-r { bottom: -6px; right: -6px; border-left: none; border-top: none; }
+
+    .section-title {
+        font-family: 'Cinzel', serif;
+        font-size: 1rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--royal-red);
+        border-bottom: 1px solid rgba(92, 64, 55, 0.4);
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+        font-style: italic;
+        font-size: 0.9rem;
+        color: var(--ink-light);
+        margin-bottom: 8px;
+    }
+
+    .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .note-buttons,
+    .chord-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .btn-note {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+    }
+
+    .btn-chord {
+        padding: 5px 14px;
+        font-size: 0.8rem;
+    }
+
+    .result-box {
+        margin-top: 4px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        border: 1px dashed rgba(92, 64, 55, 0.6);
+        background-color: rgba(255,255,255,0.8);
+        font-size: 0.9rem;
+    }
+
+    .result-correct {
+        color: #1b5e20;
+        font-weight: bold;
+    }
+    .result-wrong {
+        color: #b71c1c;
+        font-weight: bold;
+    }
+
+    .mode-label {
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--ink-light);
+    }
+
+    @media (max-width: 900px) {
+        .trainer-layout {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+        }
+        .trainer-panel { order: 2; }
+        .trainer-main { order: 1; }
+    }
